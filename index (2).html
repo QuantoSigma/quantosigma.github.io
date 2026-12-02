@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amirul Hazwan · Algorithmic Trading System for MCL Crude Oil Futures</title>
+<meta name="description" content="A real-time algorithmic scalping system for Micro WTI Crude Oil futures, built end to end in Node.js: market data, signals, exits, paper execution and performance analytics.">
+<style>
+:root{--bg:#fafaf8;--panel:#fff;--fg:#1c1c1a;--muted:#62625d;--line:#e3e2dc;--acc:#2f5f9e;--acc-soft:#e8eef7;--ok:#2e7d4f;--bad:#c0412c;--code:#f2f1ec}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--panel:#1f1f1e;--fg:#ececea;--muted:#a5a59f;--line:#34342f;--acc:#86a8e0;--acc-soft:#232c3b;--ok:#5cc187;--bad:#ef7d68;--code:#262624}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--acc)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;align-items:center;height:52px;overflow-x:auto;white-space:nowrap;font-size:14px}
+nav b{margin-right:auto;font-weight:600}
+nav a{color:var(--muted);text-decoration:none}nav a:hover{color:var(--fg)}
+header{padding:64px 0 36px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);font-weight:600}
+h1{font:400 clamp(30px,5vw,46px)/1.15 Georgia,"Times New Roman",serif;margin:10px 0 16px;max-width:22ch}
+.lede{font-size:18px;color:var(--muted);max-width:62ch;margin:0}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--fg);background:var(--panel);font-size:14px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+section{padding:40px 0;border-top:1px solid var(--line)}
+h2{font:400 28px/1.2 Georgia,"Times New Roman",serif;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 24px;max-width:66ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat .v{font:400 28px/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.stat .l{font-size:13px;color:var(--muted);margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:5px;background:var(--acc-soft);color:var(--acc);margin:8px 6px 0 0}
+svg text{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.diagram{width:100%;min-width:620px;height:auto;display:block}.dwrap{overflow-x:auto}
+.chart{position:relative;height:260px}
+.chart svg{width:100%;height:100%;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow-x:auto}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;position:relative;padding-left:40px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+code{background:var(--code);padding:1px 6px;border-radius:4px;font-size:.9em}
+footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Amirul Hazwan</b><a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#strategy">Strategy</a><a href="#results">Results</a><a href="#research">Research</a><a href="#engineering">Engineering</a><a href="#about">About</a></div></nav>
+
+<div class="wrap">
+<header id="overview">
+<div class="eyebrow">Quant project · 2026</div>
+<h1>A real-time algorithmic trading system for crude oil futures</h1>
+<p class="lede">I designed and built an automated scalping system for Micro WTI Crude Oil futures (MCL) end to end: live market data, signal engine, exit model, paper execution and performance analytics, built to fit prop-firm risk rules.</p>
+<div class="links">
+<a class="btn primary" href="#results">See the results</a>
+<a class="btn" href="[GITHUB_URL]">GitHub</a>
+<a class="btn" href="https://linkedin.com/in/amirul-hazwan/">LinkedIn</a>
+<a class="btn" href="mailto:muhammadamirulhazwan4@gmail.com">Email</a>
+</div>
+</header>
+
+<div class="stats">
+<div class="stat"><div class="v">6</div><div class="l">connected services, live</div></div>
+<div class="stat"><div class="v">45</div><div class="l">trades in the first full paper session</div></div>
+<div class="stat"><div class="v">69%</div><div class="l">win rate in that session</div></div>
+<div class="stat"><div class="v">1.85</div><div class="l">profit factor, before costs</div></div>
+<div class="stat"><div class="v">10+</div><div class="l">bugs found and fixed in testing</div></div>
+</div>
+</div>
+
+<div class="wrap">
+<section id="architecture">
+<h2>Architecture</h2>
+<p class="sub">Each service does one job and passes JSON to the next over a local socket. The strategy can be restarted or replaced without touching the data feed.</p>
+<div class="card dwrap">
+<svg class="diagram" viewBox="0 0 760 280" role="img" aria-label="Market feed to calculation to strategy to test relay, with a live chart and dashboards">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<g fill="none" stroke="var(--muted)" stroke-width="1.25"><path d="M176 96H206" marker-end="url(#ar)"/><path d="M360 96H390" marker-end="url(#ar)"/><path d="M544 96H574" marker-end="url(#ar)"/><path d="M468 132V182" marker-end="url(#ar)"/><path d="M652 132V182" marker-end="url(#ar)"/></g>
+<g stroke-width="1.25"><rect x="24" y="60" width="152" height="72" rx="8" fill="none" stroke="var(--muted)"/><rect x="208" y="60" width="152" height="72" rx="8" fill="none" stroke="var(--muted)"/><rect x="392" y="60" width="152" height="72" rx="8" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2"/><rect x="576" y="60" width="152" height="72" rx="8" fill="none" stroke="var(--muted)"/><rect x="378" y="184" width="180" height="72" rx="8" fill="none" stroke="var(--muted)"/><rect x="576" y="184" width="152" height="72" rx="8" fill="none" stroke="var(--muted)"/></g>
+<g font-size="13" text-anchor="middle" font-weight="600" fill="var(--fg)"><text x="100" y="86">Market feed</text><text x="284" y="86">Signal engine</text><text x="468" y="86">Strategy</text><text x="652" y="86">Execution relay</text><text x="468" y="210">Live chart</text><text x="652" y="210">Analytics</text></g>
+<g font-size="11.5" text-anchor="middle" fill="var(--muted)"><text x="100" y="106">price, volume, DOM</text><text x="100" y="122">streaming</text><text x="284" y="106">MAs, angles, ATR,</text><text x="284" y="122">structure</text><text x="468" y="106">entries, bias,</text><text x="468" y="122">exit model</text><text x="652" y="106">paper fills, P/L</text><text x="652" y="122">trade log</text><text x="468" y="230">trade markers</text><text x="468" y="246">on price</text><text x="652" y="230">equity, R,</text><text x="652" y="246">journal</text></g>
+</svg>
+</div>
+<p class="note">Stack: Node.js, JavaScript, socket streams, HTML/SVG dashboards, MATLAB for research.</p>
+</section>
+
+<section id="strategy">
+<h2>How the strategy works</h2>
+<p class="sub">It takes one direction at a time from the trend, enters on a confirmed signal, and lets a rule set manage the exit. There is no fixed take-profit. Exact parameters are kept private.</p>
+<div class="grid2">
+<div class="card"><h3>Entry</h3>
+<ol class="steps">
+<li>Direction from the fast/slow moving-average crossover and fan.</li>
+<li>Long-term trend filter, active only once its average is fully warmed up.</li>
+<li>Slope angle of each average recorded at entry for later analysis.</li>
+<li>One-sided bias: trade only in the chosen direction until it changes.</li>
+</ol></div>
+<div class="card"><h3>Exit: position in range (CIR)</h3>
+<p>CIR measures where price sits inside the entry bar's range, flipped for shorts: 0 = back at the stop side, 1 = at the far edge. The exit model combines:</p>
+<ol class="steps" style="margin-top:12px">
+<li>a profit trail on the best CIR reached,</li>
+<li>a structure cut when CIR is weak and the bar breaks structure,</li>
+<li>a fixed maximum loss per trade and an ATR disaster stop,</li>
+<li>one re-entry on the opposite side, then a cool-off.</li>
+</ol></div>
+</div>
+</section>
+
+<section id="results">
+<h2>Results: first full paper session</h2>
+<p class="sub">45 trades on one MCL contract ($1 per tick). The session ended up +$89 gross, despite one bad stretch around trades 20–23 that the loss-limit fix addresses.</p>
+<div class="grid2">
+<div class="card"><h3>Running P/L</h3><div class="chart" id="eq"></div></div>
+<div class="card"><h3>P/L of each trade</h3><div class="chart" id="bars"></div></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="tw"><table>
+<thead><tr><th>Measure</th><th class="num">Value</th><th>What it says</th></tr></thead>
+<tbody>
+<tr><td>Win rate</td><td class="num">69%</td><td>Direction is right most of the time</td></tr>
+<tr><td>Average win / loss</td><td class="num">+1.04R / −1.25R</td><td>Wins and losses similar in size; letting winners run is the next lever</td></tr>
+<tr><td>Losses beyond plan</td><td class="num">6</td><td>The loss limit did not fire in the first bar; fixed in code, verifying</td></tr>
+<tr><td>Net with loss limit enforced</td><td class="num">≈ +$122</td><td>Same trades, losses capped at the planned maximum</td></tr>
+<tr><td>Against long-term trend</td><td class="num">29 trades, 83%</td><td>Strong in this session; needs 10+ sessions before it becomes a filter</td></tr>
+</tbody></table></div>
+<p class="note">Honest scope: paper fills, one session, before commissions and slippage. At about $1.50 per round trip, costs would take most of the $89, so the next phase adds costs to every test and collects 10+ sessions before any live trading. R = profit ÷ planned maximum loss per trade.</p></div>
+
+<h3 style="margin:28px 0 10px">Benchmark: my discretionary trading</h3>
+<div class="card"><div class="tw"><table>
+<thead><tr><th>Prop-firm evaluation, XAUUSD (Jul 2023)</th><th class="num">Value</th></tr></thead>
+<tbody><tr><td>Trades / return</td><td class="num">16 / +6.01%</td></tr><tr><td>Profit factor</td><td class="num">6.50</td></tr><tr><td>Average win / loss</td><td class="num">+2.21R / −0.46R</td></tr><tr><td>Trading-plan adherence</td><td class="num">94%</td></tr></tbody></table></div>
+<p class="note">The manual profile (small losses, large winners) is the target shape for the automated exit model.</p></div>
+</section>
+
+<section id="research">
+<h2>Research behind it</h2>
+<p class="sub">I tested ideas on live data before they reached the strategy. Most added understanding; a few became rules.</p>
+<div class="grid3">
+<div class="card"><h3>Cycle analysis</h3><p>Autocorrelation and power spectrum of moving-average changes showed much of the apparent cycle is a smoothing artefact.</p><span class="tag">Wiener–Khinchin</span><span class="tag">MATLAB</span></div>
+<div class="card"><h3>Low-lag filters</h3><p>Compared SuperSmoother, Butterworth, Bessel and a constant-velocity Kalman filter for trend estimation with minimal lag.</p><span class="tag">DSP</span><span class="tag">Kalman</span></div>
+<div class="card"><h3>Trend geometry</h3><p>Measured slope and crossover angles of the moving averages at each entry to see which angles lead to follow-through.</p><span class="tag">Feature engineering</span></div>
+<div class="card"><h3>Position in range</h3><p>Designed the CIR measure and proved by simulation that a CIR-only exit can lose more than planned, which is why a hard loss limit stays.</p><span class="tag">Simulation</span></div>
+<div class="card"><h3>Market structure</h3><p>Swing highs and lows, support/resistance clustering and liquidity sweeps as confirmation for cuts and entries.</p><span class="tag">Price action</span></div>
+<div class="card"><h3>Effort vs result</h3><p>Wick rejection with volume efficiency (body ÷ volume) to spot absorption. Currently logged, not yet used as a filter.</p><span class="tag">Order flow</span></div>
+</div>
+</section>
+
+<section id="engineering">
+<h2>Engineering log</h2>
+<p class="sub">Most early losses came from code faults, not from the trading idea. A few examples of what I found and fixed:</p>
+<div class="card"><div class="tw"><table>
+<thead><tr><th>Problem</th><th>Effect</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Missing long-term average serialised as null, read as 0</td><td>False sell signals</td><td>Use the filter only when the average is warmed up</td></tr>
+<tr><td>Loss check placed after an early return</td><td>Losses ran past the limit in the first bar</td><td>Loss limit checked first in the update loop</td></tr>
+<tr><td>Trail's best value never updated</td><td>Winning trade gave back profit</td><td>Track the best value on every tick</td></tr>
+<tr><td>Re-entry trades missing state fields</td><td>Reverse trades never closed</td><td>Initialise the full trade state on re-entry</td></tr>
+<tr><td>Always-true condition (<code>x === "A" || "B"</code>)</td><td>Wrong rule applied to some trades</td><td>Compare each value explicitly</td></tr>
+</tbody></table></div></div>
+<p class="note">Developed with AI-assisted pair programming for design reviews, debugging and analysis.</p>
+</section>
+
+<section id="next">
+<h2>What's next</h2>
+<div class="grid2">
+<div class="card"><h3>Make the test honest</h3><p>Commission and slippage on every trade, exit reason logged, 10+ sessions (200+ trades) before going live.</p></div>
+<div class="card"><h3>Improve the edge</h3><p>Let winners run like the manual profile, then test wick, sweep and efficiency filters on the collected data.</p></div>
+<div class="card"><h3>Port to Python</h3><p>Backtester and analysis in pandas for faster research across months of historical data.</p></div>
+<div class="card"><h3>Live risk monitor</h3><p>Daily loss limit tracking and an automatic kill switch before any real capital.</p></div>
+</div>
+</section>
+
+<section id="about">
+<h2>About me</h2>
+<p class="sub">I'm a solution architect and data scientist with 5+ years delivering AI/ML and cloud systems, including predictive maintenance for Petronas and computer-vision inspection for TNB. I hold a Master of Geomatic Engineering (UTM) and AWS Solutions Architect – Associate certification. This project brings that background to markets: real-time data, signal processing and disciplined, measurable decision rules.</p>
+<div class="links"><a class="btn primary" href="mailto:muhammadamirulhazwan4@gmail.com">Get in touch</a><a class="btn" href="[CV_URL]">Download CV</a><a class="btn" href="[REPORT_URL]">Full project report</a></div>
+</section>
+</div>
+
+<footer><div class="wrap">© 2026 Muhammad Amirul Hazwan Bin A Aziz · Johor Bahru, Malaysia · Results shown are from paper trading and are not investment advice.</div></footer>
+
+<script>
+const T=[{"t": 1, "s": "Long", "e": "Reverse", "p": 5.0}, {"t": 2, "s": "Short", "e": "Signal", "p": 6.0}, {"t": 3, "s": "Short", "e": "Signal", "p": -4.0}, {"t": 4, "s": "Long", "e": "Reverse", "p": 5.0}, {"t": 5, "s": "Long", "e": "Signal", "p": -6.0}, {"t": 6, "s": "Short", "e": "Reverse", "p": 7.0}, {"t": 7, "s": "Long", "e": "Signal", "p": 4.0}, {"t": 8, "s": "Short", "e": "Signal", "p": 5.0}, {"t": 9, "s": "Short", "e": "Signal", "p": -3.0}, {"t": 10, "s": "Short", "e": "Signal", "p": 4.0}, {"t": 11, "s": "Short", "e": "Signal", "p": 6.0}, {"t": 12, "s": "Long", "e": "Signal", "p": -4.0}, {"t": 13, "s": "Short", "e": "Reverse", "p": -9.0}, {"t": 14, "s": "Long", "e": "Signal", "p": 5.0}, {"t": 15, "s": "Short", "e": "Signal", "p": 6.0}, {"t": 16, "s": "Short", "e": "Signal", "p": -5.0}, {"t": 17, "s": "Long", "e": "Reverse", "p": 7.0}, {"t": 18, "s": "Short", "e": "Signal", "p": 3.0}, {"t": 19, "s": "Long", "e": "Signal", "p": 6.0}, {"t": 20, "s": "Short", "e": "Signal", "p": -17.0}, {"t": 21, "s": "Long", "e": "Reverse", "p": -5.0}, {"t": 22, "s": "Short", "e": "Signal", "p": -9.0}, {"t": 23, "s": "Long", "e": "Reverse", "p": -19.0}, {"t": 24, "s": "Long", "e": "Signal", "p": 8.0}, {"t": 25, "s": "Short", "e": "Signal", "p": 7.0}, {"t": 26, "s": "Long", "e": "Signal", "p": -5.0}, {"t": 27, "s": "Short", "e": "Reverse", "p": 6.0}, {"t": 28, "s": "Long", "e": "Signal", "p": 5.0}, {"t": 29, "s": "Short", "e": "Signal", "p": 16.0}, {"t": 30, "s": "Short", "e": "Signal", "p": -8.0}, {"t": 31, "s": "Long", "e": "Reverse", "p": 8.0}, {"t": 32, "s": "Long", "e": "Signal", "p": 8.0}, {"t": 33, "s": "Short", "e": "Signal", "p": 4.0}, {"t": 34, "s": "Short", "e": "Signal", "p": 9.0}, {"t": 35, "s": "Short", "e": "Signal", "p": -4.0}, {"t": 36, "s": "Long", "e": "Reverse", "p": 6.0}, {"t": 37, "s": "Short", "e": "Signal", "p": 5.0}, {"t": 38, "s": "Short", "e": "Signal", "p": -7.0}, {"t": 39, "s": "Long", "e": "Reverse", "p": 5.0}, {"t": 40, "s": "Long", "e": "Signal", "p": 7.0}, {"t": 41, "s": "Long", "e": "Signal", "p": 6.0}, {"t": 42, "s": "Short", "e": "Signal", "p": 10.0}, {"t": 43, "s": "Long", "e": "Signal", "p": 5.0}, {"t": 44, "s": "Short", "e": "Signal", "p": 4.0}, {"t": 45, "s": "Long", "e": "Signal", "p": 6.0}];
+const money=v=>(v<0?'-$':'$')+Math.abs(v);
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e};
+function scale(lo,hi,H,m){lo=Math.min(0,lo);hi=Math.max(0,hi);const raw=(hi-lo)/4,p=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/p,st=(n<=1?1:n<=2?2:n<=5?5:10)*p;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;const t=[];for(let v=lo;v<=hi+1e-9;v+=st)t.push(Math.round(v));return{y:v=>H-m.b-(v-lo)/(hi-lo)*(H-m.t-m.b),t}}
+function grid(svg,W,H,m,sc){sc.t.forEach(v=>{svg.append(el('line',{x1:m.l,x2:W-m.r,y1:sc.y(v),y2:sc.y(v),stroke:'var(--line)'}));svg.append(el('text',{x:m.l-6,y:sc.y(v)+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'},money(v)))});svg.append(el('line',{x1:m.l,x2:W-m.r,y1:sc.y(0),y2:sc.y(0),stroke:'var(--muted)'}))}
+function draw(){
+ const H=260,m={t:10,r:12,b:24,l:46};
+ // equity
+ const a=document.getElementById('eq');a.replaceChildren();const W=a.clientWidth;let c=0;const pts=[{i:0,v:0}].concat(T.map(t=>({i:t.t,v:(c+=t.p),t})));
+ const sc=scale(Math.min(...pts.map(p=>p.v)),Math.max(...pts.map(p=>p.v)),H,m);const x=i=>m.l+i/T.length*(W-m.l-m.r);
+ const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Running P/L over 45 trades, ending at $89'});grid(s,W,H,m,sc);
+ for(let i=0;i<=T.length;i+=Math.max(5,Math.ceil(T.length/(W/60))))s.append(el('text',{x:x(i),y:H-6,'text-anchor':'middle','font-size':11,fill:'var(--muted)'},i));
+ s.append(el('path',{d:'M'+pts.map(p=>x(p.i)+','+sc.y(p.v)).join('L'),fill:'none',stroke:'var(--acc)','stroke-width':2}));
+ const dot=el('circle',{r:4,fill:'var(--acc)',style:'display:none'});s.append(dot);a.append(s);const tip=document.createElement('div');tip.className='tip';a.append(tip);
+ s.onpointermove=e=>{const r=s.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,i=Math.max(0,Math.min(T.length,Math.round((mx-m.l)/(W-m.l-m.r)*T.length))),p=pts[i];dot.setAttribute('cx',x(p.i));dot.setAttribute('cy',sc.y(p.v));dot.style.display='';tip.style.display='block';tip.textContent=p.t?('Trade '+p.i+' ('+p.t.s+'): '+money(p.t.p)+', running '+money(p.v)):'Start: $0';tip.style.left=Math.min(x(p.i)+10,W-tip.offsetWidth-4)+'px';tip.style.top=Math.max(0,sc.y(p.v)-34)+'px'};
+ s.onpointerleave=()=>{dot.style.display='none';tip.style.display='none'};
+ // bars
+ const b=document.getElementById('bars');b.replaceChildren();const W2=b.clientWidth;const s2=el('svg',{viewBox:`0 0 ${W2} ${H}`,role:'img','aria-label':'Profit or loss of each trade'});
+ const sc2=scale(Math.min(...T.map(t=>t.p)),Math.max(...T.map(t=>t.p)),H,m);grid(s2,W2,H,m,sc2);const bw=(W2-m.l-m.r)/T.length;const tip2=document.createElement('div');tip2.className='tip';
+ T.forEach((t,i)=>{const y0=sc2.y(0),y1=sc2.y(t.p);const r=el('rect',{x:m.l+i*bw+bw*.15,width:Math.max(1,bw*.7),y:Math.min(y0,y1),height:Math.max(1,Math.abs(y1-y0)),rx:1.5,fill:t.p>=0?'var(--ok)':'var(--bad)'});
+  r.onpointerenter=()=>{tip2.style.display='block';tip2.textContent='Trade '+t.t+', '+t.s+(t.e==='Reverse'?' (re-entry)':'')+': '+money(t.p);tip2.style.left=Math.max(0,Math.min(m.l+(i+1)*bw,W2-tip2.offsetWidth-4))+'px';tip2.style.top=Math.max(0,Math.min(y0,y1)-30)+'px'};r.onpointerleave=()=>tip2.style.display='none';s2.append(r)});
+ for(let i=0;i<T.length;i+=Math.max(5,Math.ceil(T.length/(W2/50))))s2.append(el('text',{x:m.l+i*bw+bw/2,y:H-6,'text-anchor':'middle','font-size':11,fill:'var(--muted)'},T[i].t));
+ b.append(s2,tip2)}
+draw();addEventListener('resize',draw);
+</script>
+</body>
+</html>
