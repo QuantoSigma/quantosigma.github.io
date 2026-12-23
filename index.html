@@ -54,10 +54,12 @@ th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;le
 code{background:var(--code);padding:1px 6px;border-radius:4px;font-size:.9em}
 footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
+.video{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>Amirul Hazwan</b><a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#strategy">Strategy</a><a href="#results">Results</a><a href="#research">Research</a><a href="#engineering">Engineering</a><a href="#about">About</a></div></nav>
+<nav><div class="wrap"><b>Amirul Hazwan</b><a href="#overview">Overview</a><a href="#demo">Demo</a><a href="#architecture">Architecture</a><a href="#strategy">Strategy</a><a href="#results">Results</a><a href="#research">Research</a><a href="#engineering">Engineering</a><a href="#about">About</a></div></nav>
 
 <div class="wrap">
 <header id="overview">
@@ -65,8 +67,9 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);f
 <h1>A real-time algorithmic trading system for crude oil futures</h1>
 <p class="lede">I designed and built an automated scalping system for Micro WTI Crude Oil futures (MCL) end to end: live market data, signal engine, exit model, paper execution and performance analytics, built to fit prop-firm risk rules.</p>
 <div class="links">
-<a class="btn primary" href="#results">See the results</a>
-<a class="btn" href="[GITHUB_URL]">GitHub</a>
+<a class="btn primary" href="#demo">▶ Watch live demo</a>
+<a class="btn" href="#results">See the results</a>
+<a class="btn" href="https://github.com/QuantoSigma">GitHub</a>
 <a class="btn" href="https://linkedin.com/in/amirul-hazwan/">LinkedIn</a>
 <a class="btn" href="mailto:muhammadamirulhazwan4@gmail.com">Email</a>
 </div>
@@ -82,6 +85,15 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);f
 </div>
 
 <div class="wrap">
+<section id="demo">
+<h2>Live demo</h2>
+<p class="sub">The robot running on live MCL data: signal panel, price action with trade markers, and the CIR exit panel updating tick by tick.</p>
+<div class="video">
+<iframe src="https://www.youtube-nocookie.com/embed/2Qiw25mRxjc?rel=0" title="MCL algorithmic trading robot, live demo" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<p class="note">Paper trading on live market data. <a href="https://youtu.be/2Qiw25mRxjc">Open on YouTube</a>.</p>
+</section>
+
 <section id="architecture">
 <h2>Architecture</h2>
 <p class="sub">Each service does one job and passes JSON to the next over a local socket. The strategy can be restarted or replaced without touching the data feed.</p>
