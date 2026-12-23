@@ -59,7 +59,7 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);f
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>Amirul Hazwan</b><a href="#overview">Overview</a><a href="#demo">Demo</a><a href="#architecture">Architecture</a><a href="#strategy">Strategy</a><a href="#results">Results</a><a href="#research">Research</a><a href="#engineering">Engineering</a><a href="#about">About</a></div></nav>
+<nav><div class="wrap"><b>Amirul Hazwan</b><a href="#overview">Overview</a><a href="#demo">Demo</a><a href="#architecture">Architecture</a><a href="#strategy">Strategy</a><a href="#results">Results</a><a href="#research">Research</a><a href="#about">About</a></div></nav>
 
 <div class="wrap">
 <header id="overview">
@@ -167,21 +167,6 @@ footer{padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);f
 <div class="card"><h3>Market structure</h3><p>Swing highs and lows, support/resistance clustering and liquidity sweeps as confirmation for cuts and entries.</p><span class="tag">Price action</span></div>
 <div class="card"><h3>Effort vs result</h3><p>Wick rejection with volume efficiency (body ÷ volume) to spot absorption. Currently logged, not yet used as a filter.</p><span class="tag">Order flow</span></div>
 </div>
-</section>
-
-<section id="engineering">
-<h2>Engineering log</h2>
-<p class="sub">Most early losses came from code faults, not from the trading idea. A few examples of what I found and fixed:</p>
-<div class="card"><div class="tw"><table>
-<thead><tr><th>Problem</th><th>Effect</th><th>Fix</th></tr></thead>
-<tbody>
-<tr><td>Missing long-term average serialised as null, read as 0</td><td>False sell signals</td><td>Use the filter only when the average is warmed up</td></tr>
-<tr><td>Loss check placed after an early return</td><td>Losses ran past the limit in the first bar</td><td>Loss limit checked first in the update loop</td></tr>
-<tr><td>Trail's best value never updated</td><td>Winning trade gave back profit</td><td>Track the best value on every tick</td></tr>
-<tr><td>Re-entry trades missing state fields</td><td>Reverse trades never closed</td><td>Initialise the full trade state on re-entry</td></tr>
-<tr><td>Always-true condition (<code>x === "A" || "B"</code>)</td><td>Wrong rule applied to some trades</td><td>Compare each value explicitly</td></tr>
-</tbody></table></div></div>
-<p class="note">Developed with AI-assisted pair programming for design reviews, debugging and analysis.</p>
 </section>
 
 <section id="next">
